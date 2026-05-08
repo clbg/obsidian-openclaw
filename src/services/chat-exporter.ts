@@ -41,7 +41,7 @@ export class ChatExporter {
 			messages.length > 0 ? messages[0].timestamp : sessionCreatedAt;
 
 		const baseFileName = this.generateFileName(effectiveTimestamp);
-		const folderPath = settings.defaultFolder || "Agent Client";
+		const folderPath = settings.defaultFolder || "OpenClaw";
 
 		// Create folder if it doesn't exist
 		await this.ensureFolderExists(folderPath);
@@ -480,7 +480,7 @@ session_id: ${sessionId}${tagsLine}
 
 		if (imageLocation === "custom") {
 			// Save to custom folder
-			const folder = imageCustomFolder || "Agent Client";
+			const folder = imageCustomFolder || "OpenClaw";
 			await this.ensureFolderExists(folder);
 			attachmentPath = `${folder}/${imageFileName}`;
 

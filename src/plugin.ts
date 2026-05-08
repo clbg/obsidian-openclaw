@@ -18,6 +18,7 @@ import {
 	type SettingsService,
 } from "./services/settings-service";
 import { AgentClientSettingTab } from "./ui/SettingsTab";
+import { SetupWizard } from "./ui/SetupWizard";
 import { AcpClient } from "./acp/acp-client";
 import {
 	sanitizeArgs,
@@ -112,6 +113,11 @@ export interface AgentClientPluginSettings {
 	lastUsedModels: Record<string, string>;
 	// Last used mode per agent (agentId → modeId)
 	lastUsedModes: Record<string, string>;
+	// OpenClaw Gateway settings
+	gatewayUrl: string;
+	gatewayToken: string;
+	// Vault-write instruction injection
+	injectVaultWriteInstructions: boolean;
 	// Floating chat settings
 	enableFloatingChat: boolean;
 	floatingButtonImage: string;
@@ -153,15 +159,15 @@ const DEFAULT_SETTINGS: AgentClientPluginSettings = {
 	debugMode: false,
 	nodePath: "",
 	exportSettings: {
-		defaultFolder: "Agent Client",
-		filenameTemplate: "agent_client_{date}_{time}",
+		defaultFolder: "OpenClaw",
+		filenameTemplate: "openclaw_{date}_{time}",
 		autoExportOnNewChat: false,
 		autoExportOnCloseChat: false,
 		openFileAfterExport: true,
 		includeImages: true,
 		imageLocation: "obsidian",
-		imageCustomFolder: "Agent Client",
-		frontmatterTag: "agent-client",
+		imageCustomFolder: "OpenClaw",
+		frontmatterTag: "openclaw",
 	},
 	windowsWslMode: false,
 	windowsWslDistribution: undefined,
@@ -178,6 +184,9 @@ const DEFAULT_SETTINGS: AgentClientPluginSettings = {
 	savedSessions: [],
 	lastUsedModels: {},
 	lastUsedModes: {},
+	gatewayUrl: "",
+	gatewayToken: "",
+	injectVaultWriteInstructions: true,
 	enableFloatingChat: false,
 	floatingButtonImage: "",
 	floatingWindowSize: { width: 400, height: 500 },
@@ -211,7 +220,7 @@ export default class AgentClientPlugin extends Plugin {
 
 		const ribbonIconEl = this.addRibbonIcon(
 			"bot-message-square",
-			"Open agent client",
+			"Open OpenClaw chat",
 			(_evt: MouseEvent) => {
 				void this.activateView();
 			},
@@ -318,6 +327,12 @@ export default class AgentClientPlugin extends Plugin {
 
 		this.addSettingTab(new AgentClientSettingTab(this.app, this));
 
+		this.addCommand({
+			id: "run-setup-wizard",
+			name: "Run setup wizard",
+			callback: () => new SetupWizard(this.app, this).open(),
+		});
+
 		// Mount floating button (always present; visibility controlled by settings inside component)
 		this.floatingButton = new FloatingButtonContainer(this);
 		this.floatingButton.mount();
@@ -326,6 +341,13 @@ export default class AgentClientPlugin extends Plugin {
 		if (this.settings.enableFloatingChat) {
 			this.openNewFloatingChat();
 		}
+
+		// Show setup wizard on first run if gateway is not configured
+		this.app.workspace.onLayoutReady(() => {
+			if (!this.settings.gatewayUrl || !this.settings.gatewayToken) {
+				new SetupWizard(this.app, this).open();
+			}
+		});
 
 		// Clean up all ACP sessions when Obsidian quits
 		// Note: We don't wait for disconnect to complete to avoid blocking quit
@@ -767,7 +789,7 @@ export default class AgentClientPlugin extends Plugin {
 	private broadcastPrompt(): void {
 		const allViews = this.viewRegistry.getAll();
 		if (allViews.length === 0) {
-			new Notice("[Agent Client] No chat views open");
+			new Notice("[OpenClaw] No chat views open");
 			return;
 		}
 
@@ -778,14 +800,14 @@ export default class AgentClientPlugin extends Plugin {
 			!inputState ||
 			(inputState.text.trim() === "" && inputState.files.length === 0)
 		) {
-			new Notice("[Agent Client] No prompt to broadcast");
+			new Notice("[OpenClaw] No prompt to broadcast");
 			return;
 		}
 
 		const focusedId = this.viewRegistry.getFocusedId();
 		const targetViews = allViews.filter((v) => v.viewId !== focusedId);
 		if (targetViews.length === 0) {
-			new Notice("[Agent Client] No other chat views to broadcast to");
+			new Notice("[OpenClaw] No other chat views to broadcast to");
 			return;
 		}
 
@@ -800,13 +822,13 @@ export default class AgentClientPlugin extends Plugin {
 	private async broadcastSend(): Promise<void> {
 		const allViews = this.viewRegistry.getAll();
 		if (allViews.length === 0) {
-			new Notice("[Agent Client] No chat views open");
+			new Notice("[OpenClaw] No chat views open");
 			return;
 		}
 
 		const sendableViews = allViews.filter((v) => v.canSend());
 		if (sendableViews.length === 0) {
-			new Notice("[Agent Client] No views ready to send");
+			new Notice("[OpenClaw] No views ready to send");
 			return;
 		}
 
@@ -819,12 +841,12 @@ export default class AgentClientPlugin extends Plugin {
 	private async broadcastCancel(): Promise<void> {
 		const allViews = this.viewRegistry.getAll();
 		if (allViews.length === 0) {
-			new Notice("[Agent Client] No chat views open");
+			new Notice("[OpenClaw] No chat views open");
 			return;
 		}
 
 		await Promise.allSettled(allViews.map((v) => v.cancelOperation()));
-		new Notice("[Agent Client] Cancel broadcast to all views");
+		new Notice("[OpenClaw] Cancel broadcast to all views");
 	}
 
 	async loadSettings() {
@@ -995,6 +1017,9 @@ export default class AgentClientPlugin extends Plugin {
 				: D.savedSessions,
 			lastUsedModels: strRecord(raw.lastUsedModels),
 			lastUsedModes: strRecord(raw.lastUsedModes),
+			gatewayUrl: str(raw.gatewayUrl, D.gatewayUrl),
+			gatewayToken: str(raw.gatewayToken, D.gatewayToken),
+			injectVaultWriteInstructions: bool(raw.injectVaultWriteInstructions, D.injectVaultWriteInstructions),
 			// Migration: enableFloatingChat ← showFloatingButton (old name)
 			enableFloatingChat: bool(
 				raw.enableFloatingChat,
@@ -1032,7 +1057,7 @@ export default class AgentClientPlugin extends Plugin {
 	 */
 	private async fetchLatestStable(): Promise<string | null> {
 		const response = await requestUrl({
-			url: "https://api.github.com/repos/RAIT-09/obsidian-agent-client/releases/latest",
+			url: "https://api.github.com/repos/pencheng/obsidian-openclaw/releases/latest",
 		});
 		const data = response.json as { tag_name?: string };
 		return data.tag_name ? semver.clean(data.tag_name) : null;
@@ -1043,7 +1068,7 @@ export default class AgentClientPlugin extends Plugin {
 	 */
 	private async fetchLatestPrerelease(): Promise<string | null> {
 		const response = await requestUrl({
-			url: "https://api.github.com/repos/RAIT-09/obsidian-agent-client/releases",
+			url: "https://api.github.com/repos/pencheng/obsidian-openclaw/releases",
 		});
 		const releases = response.json as Array<{
 			tag_name: string;
@@ -1085,7 +1110,7 @@ export default class AgentClientPlugin extends Plugin {
 					? latestStable
 					: latestPrerelease;
 				new Notice(
-					`[Agent Client] Update available: v${newestVersion}`,
+					`[OpenClaw] Update available: v${newestVersion}`,
 				);
 				return true;
 			}
@@ -1093,7 +1118,7 @@ export default class AgentClientPlugin extends Plugin {
 			// Stable version user: check stable only
 			const latestStable = await this.fetchLatestStable();
 			if (latestStable && semver.gt(latestStable, currentVersion)) {
-				new Notice(`[Agent Client] Update available: v${latestStable}`);
+				new Notice(`[OpenClaw] Update available: v${latestStable}`);
 				return true;
 			}
 		}

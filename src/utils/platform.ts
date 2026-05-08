@@ -1,4 +1,13 @@
-import { execSync } from "child_process";
+// On mobile, child_process is unavailable. Provide a no-op stub.
+let execSync: typeof import("child_process").execSync;
+try {
+	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	execSync = require("child_process").execSync;
+} catch {
+	execSync = (() => {
+		throw new Error("child_process not available on mobile");
+	}) as unknown as typeof import("child_process").execSync;
+}
 import { Platform } from "obsidian";
 
 /**

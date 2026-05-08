@@ -1,64 +1,21 @@
-# Sending Images and Files
+# Sending Images
 
-Attach images and files to your messages to provide context to the AI agent.
+Attach images to your messages to provide visual context.
 
-## Attaching Files
+## How to Attach
 
-### Drag and Drop
+- **Drag and drop**: Drag files onto the input area
+- **Paste**: Copy an image and `Cmd/Ctrl + V` in the input field
 
-1. Drag files from Finder/Explorer onto the input area
-2. The input area highlights when you drag over it
-3. Thumbnails (images) or file icons (other files) appear below the text area
+Thumbnails appear below the text area. Click **x** on a thumbnail to remove it.
 
-### Paste from Clipboard
+## Supported Formats
 
-1. Copy a file or image to your clipboard
-2. Focus the input field
-3. Paste with `Cmd/Ctrl + V`
-
-<p align="center">
-  <img src="/images/sending-images.webp" alt="Sending Images and Files" width="400" />
-</p>
-
-::: tip
-Embedding images in messages requires agent support. If the agent doesn't support images, image files are sent as file references instead (via drag and drop or paste from Finder/Explorer).
-:::
-
-## Managing Attachments
-
-Attached files appear as thumbnails or file icons below the text area.
-
-- **Remove an attachment**: Hover over it and click the **×** button
-- **Attachments are sent with your message**: When you send, all attached files are included
-
-<p align="center">
-  <img src="/images/remove-image.webp" alt="Remove attachment button" width="400" />
-</p>
-
-## Supported Image Formats
-
-| Format | MIME Type |
-|--------|-----------|
-| PNG | `image/png` |
-| JPEG | `image/jpeg` |
-| GIF | `image/gif` |
-| WebP | `image/webp` |
-
-Non-image files have no format restriction.
-
-::: info
-Non-image files are sent as file path references. How the agent processes the file depends on its capabilities and available tools.
-:::
+PNG, JPEG, GIF, WebP.
 
 ## Limits
 
 | Limit | Value |
 |-------|-------|
-| Maximum image size | 5 MB per image |
-| Maximum attachments | 10 per message (images + files combined) |
-
-::: info
-If you exceed these limits, a notification will inform you:
-- `[Agent Client] Image too large (max 5MB)`
-- `[Agent Client] Maximum 10 attachments allowed`
-:::
+| Max image size | 5 MB |
+| Max attachments | 10 per message |

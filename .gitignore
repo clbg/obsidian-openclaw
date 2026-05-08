@@ -48,3 +48,7 @@ dev/
 
 # Local implementation plans and working documents
 plan/
+
+# Environment files
+.env
+.env.*

@@ -1,14 +1,9 @@
-import * as acp from "@agentclientprotocol/sdk";
 import type { PermissionOption } from "../types/chat";
 import type { SessionUpdate } from "../types/session";
-import { AcpTypeConverter } from "./type-converter";
 import { getLogger, Logger } from "../utils/logger";
 
 /**
  * Callbacks that PermissionManager uses to communicate with the outside world.
- *
- * Injected by AcpClient. All UI updates (permission requests, responses,
- * cancellations) flow through the single onSessionUpdate channel.
  */
 interface PermissionManagerCallbacks {
 	/** Emit a session update event (used for all permission UI notifications) */
@@ -16,17 +11,44 @@ interface PermissionManagerCallbacks {
 }
 
 /**
- * Manages permission request lifecycle for ACP agent operations.
+ * Permission request parameters (protocol-independent).
+ */
+export interface PermissionRequestParams {
+	sessionId: string;
+	options: Array<{
+		optionId: string;
+		name: string;
+		kind?: string;
+	}>;
+	toolCall?: {
+		toolCallId?: string;
+		title?: string;
+		status?: string;
+		kind?: string;
+		content?: unknown[];
+		rawInput?: Record<string, unknown>;
+	};
+}
+
+/**
+ * Permission response (protocol-independent).
+ */
+export interface PermissionResponse {
+	outcome: {
+		outcome: "selected" | "cancelled";
+		optionId?: string;
+	};
+}
+
+/**
+ * Manages permission request lifecycle.
  *
  * Handles:
- * - Receiving permission requests from the agent (via ACP protocol)
+ * - Receiving permission requests from the agent
  * - Auto-approval based on user settings
  * - Queuing requests (only one active at a time in UI)
  * - Resolving/cancelling pending permission Promises
  * - Notifying UI of permission state changes
- *
- * This class was extracted from AcpClient to separate the permission
- * state machine from the main protocol adapter.
  */
 export class PermissionManager {
 	private logger: Logger;
@@ -37,7 +59,7 @@ export class PermissionManager {
 	private pendingRequests = new Map<
 		string,
 		{
-			resolve: (response: acp.RequestPermissionResponse) => void;
+			resolve: (response: PermissionResponse) => void;
 			toolCallId: string;
 			options: PermissionOption[];
 			sessionId: string;
@@ -60,22 +82,17 @@ export class PermissionManager {
 
 	/**
 	 * Update the auto-allow setting.
-	 * Called by AcpClient during initialize() when settings are read.
 	 */
 	setAutoAllow(autoAllow: boolean): void {
 		this.autoAllow = autoAllow;
 	}
 
 	/**
-	 * Handle a permission request from the agent (ACP protocol).
-	 *
-	 * This is the core method called by AcpClient.requestPermission().
-	 * It either auto-approves or creates a pending request with a Promise
-	 * that resolves when the user responds via the UI.
+	 * Handle a permission request from the agent.
 	 */
 	async request(
-		params: acp.RequestPermissionRequest,
-	): Promise<acp.RequestPermissionResponse> {
+		params: PermissionRequestParams,
+	): Promise<PermissionResponse> {
 		this.logger.log(
 			"[PermissionManager] Permission request received:",
 			params,
@@ -106,8 +123,9 @@ export class PermissionManager {
 		}
 
 		// Generate unique ID for this permission request
-		const requestId = crypto.randomUUID();
-		const toolCallId = params.toolCall?.toolCallId || crypto.randomUUID();
+		const requestId = this.generateId();
+		const toolCallId =
+			params.toolCall?.toolCallId || this.generateId();
 		const sessionId = params.sessionId;
 
 		const normalizedOptions: PermissionOption[] = params.options.map(
@@ -117,7 +135,7 @@ export class PermissionManager {
 						? "reject_once"
 						: option.kind;
 				const kind: PermissionOption["kind"] = normalizedKind
-					? normalizedKind
+					? (normalizedKind as PermissionOption["kind"])
 					: option.name.toLowerCase().includes("allow")
 						? "allow_once"
 						: "reject_once";
@@ -153,11 +171,12 @@ export class PermissionManager {
 			sessionId,
 			toolCallId: toolCallId,
 			title: toolCallInfo?.title ?? undefined,
-			status: toolCallInfo?.status || "pending",
-			kind: (toolCallInfo?.kind as acp.ToolKind | undefined) ?? undefined,
-			content: AcpTypeConverter.toToolCallContent(
-				toolCallInfo?.content as acp.ToolCallContent[] | undefined,
-			),
+			status: (toolCallInfo?.status as "pending") || "pending",
+			kind: (toolCallInfo?.kind as
+				| "read"
+				| "edit"
+				| "execute"
+				| undefined) ?? undefined,
 			rawInput: toolCallInfo?.rawInput as
 				| { [k: string]: unknown }
 				| undefined,
@@ -177,9 +196,6 @@ export class PermissionManager {
 
 	/**
 	 * Handle user's response to a permission request.
-	 *
-	 * Resolves the pending Promise, updates UI, and activates the next
-	 * queued request if any.
 	 */
 	respond(requestId: string, optionId: string): void {
 		const request = this.pendingRequests.get(requestId);
@@ -217,10 +233,6 @@ export class PermissionManager {
 
 	/**
 	 * Cancel all pending permission requests.
-	 *
-	 * Called during cancel() and disconnect() to clean up.
-	 * Updates UI to show cancelled state and resolves all Promises
-	 * with cancelled outcome.
 	 */
 	cancelAll(): void {
 		this.logger.log(
@@ -278,5 +290,19 @@ export class PermissionManager {
 				isActive: true,
 			},
 		});
+	}
+
+	private generateId(): string {
+		if (typeof crypto !== "undefined" && crypto.randomUUID) {
+			return crypto.randomUUID();
+		}
+		return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+			/[xy]/g,
+			(c) => {
+				const r = (Math.random() * 16) | 0;
+				const v = c === "x" ? r : (r & 0x3) | 0x8;
+				return v.toString(16);
+			},
+		);
 	}
 }

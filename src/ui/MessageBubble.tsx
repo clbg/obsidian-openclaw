@@ -5,6 +5,8 @@ import type { ChatMessage, MessageContent } from "../types/chat";
 import type { AcpClient } from "../acp/acp-client";
 import type AgentClientPlugin from "../plugin";
 import { MarkdownRenderer } from "./shared/MarkdownRenderer";
+import { VaultWriteBlock } from "./VaultWriteBlock";
+import { parseVaultOperations } from "../services/vault-writer";
 import { TerminalBlock } from "./TerminalBlock";
 import { ToolCallBlock } from "./ToolCallBlock";
 import { LucideIcon } from "./shared/IconButton";
@@ -173,11 +175,29 @@ function ContentBlock({
 	switch (content.type) {
 		case "text":
 			// User messages: render with mention support
-			// Assistant messages: render as markdown
+			// Assistant messages: render as markdown + vault-write blocks
 			if (messageRole === "user") {
 				return <TextWithMentions text={content.text} plugin={plugin} />;
 			}
-			return <MarkdownRenderer text={content.text} plugin={plugin} />;
+			{
+				const vaultOps = parseVaultOperations(content.text);
+				if (vaultOps.length > 0) {
+					// Strip vault-write blocks from markdown, render them separately
+					const cleanText = content.text.replace(
+						/:::(vault-write|vault-modify)\s+path="[^"]+"\n[\s\S]*?:::/g,
+						"",
+					).trim();
+					return (
+						<>
+							{cleanText && <MarkdownRenderer text={cleanText} plugin={plugin} />}
+							{vaultOps.map((op, i) => (
+								<VaultWriteBlock key={`${op.path}-${i}`} operation={op} plugin={plugin} />
+							))}
+						</>
+					);
+				}
+				return <MarkdownRenderer text={content.text} plugin={plugin} />;
+			}
 
 		case "text_with_context":
 			// User messages with auto-mention context

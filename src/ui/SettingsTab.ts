@@ -48,10 +48,59 @@ export class AgentClientSettingTab extends PluginSettingTab {
 		docContainer.createSpan({ text: "Need help? Check out the " });
 		docContainer.createEl("a", {
 			text: "documentation",
-			href: "https://rait-09.github.io/obsidian-agent-client/",
+			href: "https://github.com/pencheng/obsidian-openclaw",
 			attr: { target: "_blank" },
 		});
 		docContainer.createSpan({ text: "." });
+
+		// ─────────────────────────────────────────────────────────────────────
+		// Gateway connection
+		// ─────────────────────────────────────────────────────────────────────
+
+		new Setting(containerEl).setName("Gateway").setHeading();
+
+		new Setting(containerEl)
+			.setName("Gateway URL")
+			.setDesc(
+				"WebSocket URL of the OpenClaw gateway.",
+			)
+			.addText((text) => {
+				text.setPlaceholder("wss://your-gateway.example.com")
+					.setValue(this.plugin.settings.gatewayUrl)
+					.onChange(async (value) => {
+						this.plugin.settings.gatewayUrl = value.trim();
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("Gateway token")
+			.setDesc(
+				"Authentication token for the gateway.",
+			)
+			.addText((text) => {
+				text.setPlaceholder("Enter your gateway token")
+					.setValue(this.plugin.settings.gatewayToken)
+					.onChange(async (value) => {
+						this.plugin.settings.gatewayToken = value.trim();
+						await this.plugin.saveSettings();
+					});
+				text.inputEl.type = "password";
+			});
+
+		new Setting(containerEl)
+			.setName("Inject vault-write instructions")
+			.setDesc(
+				"Prepend system instructions that teach the agent how to create/modify vault files using :::vault-write blocks.",
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.injectVaultWriteInstructions)
+					.onChange(async (value) => {
+						this.plugin.settings.injectVaultWriteInstructions = value;
+						await this.plugin.saveSettings();
+					}),
+			);
 
 		// ─────────────────────────────────────────────────────────────────────
 		// Top-level settings (no header)
@@ -516,7 +565,7 @@ export class AgentClientSettingTab extends PluginSettingTab {
 			.setDesc("Folder where chat exports will be saved")
 			.addText((text) =>
 				text
-					.setPlaceholder("Agent Client")
+					.setPlaceholder("OpenClaw")
 					.setValue(this.plugin.settings.exportSettings.defaultFolder)
 					.onChange(async (value) => {
 						this.plugin.settings.exportSettings.defaultFolder =
@@ -532,7 +581,7 @@ export class AgentClientSettingTab extends PluginSettingTab {
 			)
 			.addText((text) =>
 				text
-					.setPlaceholder("agent_client_{date}_{time}")
+					.setPlaceholder("openclaw_{date}_{time}")
 					.setValue(
 						this.plugin.settings.exportSettings.filenameTemplate,
 					)
@@ -546,11 +595,11 @@ export class AgentClientSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName("Frontmatter tag")
 			.setDesc(
-				"Tag to add to exported notes. Supports nested tags (e.g., projects/agent-client). Leave empty to disable.",
+				"Tag to add to exported notes. Supports nested tags (e.g., projects/openclaw). Leave empty to disable.",
 			)
 			.addText((text) =>
 				text
-					.setPlaceholder("agent-client")
+					.setPlaceholder("openclaw")
 					.setValue(
 						this.plugin.settings.exportSettings.frontmatterTag,
 					)
@@ -611,7 +660,7 @@ export class AgentClientSettingTab extends PluginSettingTab {
 					)
 					.addText((text) =>
 						text
-							.setPlaceholder("Agent Client")
+							.setPlaceholder("OpenClaw")
 							.setValue(
 								this.plugin.settings.exportSettings
 									.imageCustomFolder,

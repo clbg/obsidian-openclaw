@@ -120,40 +120,15 @@ export function buildAgentConfigWithApiKey(
 ) {
 	const baseConfig = toAgentConfig(agentSettings, workingDirectory);
 
-	// Add API keys to environment for Claude, Codex, and Gemini
-	if (agentId === settings.claude.id) {
-		const claudeSettings = agentSettings as ClaudeAgentSettings;
-		return {
-			...baseConfig,
-			env: {
-				...baseConfig.env,
-				ANTHROPIC_API_KEY: claudeSettings.apiKey,
-			},
-		};
-	}
-	if (agentId === settings.codex.id) {
-		const codexSettings = agentSettings as CodexAgentSettings;
-		return {
-			...baseConfig,
-			env: {
-				...baseConfig.env,
-				OPENAI_API_KEY: codexSettings.apiKey,
-			},
-		};
-	}
-	if (agentId === settings.gemini.id) {
-		const geminiSettings = agentSettings as GeminiAgentSettings;
-		return {
-			...baseConfig,
-			env: {
-				...baseConfig.env,
-				GEMINI_API_KEY: geminiSettings.apiKey,
-			},
-		};
-	}
-
-	// Custom agents - no API key injection
-	return baseConfig;
+	// Always inject OpenClaw gateway credentials (WebSocket backend for all agents)
+	return {
+		...baseConfig,
+		env: {
+			...baseConfig.env,
+			OPENCLAW_GATEWAY_URL: baseConfig.env?.["OPENCLAW_GATEWAY_URL"] || settings.gatewayUrl || "",
+			OPENCLAW_AUTH_TOKEN: baseConfig.env?.["OPENCLAW_AUTH_TOKEN"] || settings.gatewayToken || "",
+		},
+	};
 }
 
 // ============================================================================

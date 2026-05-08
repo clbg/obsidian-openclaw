@@ -1,4 +1,13 @@
-import { execFile } from "child_process";
+// On mobile, child_process is unavailable. Provide a no-op stub.
+let execFile: typeof import("child_process").execFile;
+try {
+	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	execFile = require("child_process").execFile;
+} catch {
+	execFile = ((_cmd: string, _args: unknown, _opts: unknown, cb: unknown) => {
+		if (typeof cb === "function") (cb as (err: Error) => void)(new Error("child_process not available on mobile"));
+	}) as unknown as typeof import("child_process").execFile;
+}
 import { Platform } from "obsidian";
 import { buildWslShellWrapper, getLoginShell } from "./platform";
 

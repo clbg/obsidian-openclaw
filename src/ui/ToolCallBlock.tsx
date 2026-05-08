@@ -57,6 +57,7 @@ export const ToolCallBlock = React.memo(function ToolCallBlock({
 		if (adapter instanceof FileSystemAdapter) {
 			return adapter.getBasePath();
 		}
+		// Mobile: no base path available
 		return "";
 	}, [plugin]);
 

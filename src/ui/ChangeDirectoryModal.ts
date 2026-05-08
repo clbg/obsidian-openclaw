@@ -117,7 +117,7 @@ export class ChangeDirectoryModal extends Modal {
 				return result.filePaths[0];
 			}
 		} catch {
-			// Electron remote not available — ignore silently
+			// Electron remote not available (e.g., mobile) — ignore silently
 			// User can still type the path manually
 		}
 		return null;

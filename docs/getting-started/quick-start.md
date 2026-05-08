@@ -1,38 +1,27 @@
 # Quick Start
 
-This guide will get you chatting with an AI agent in just a few minutes.
+## 1. Install the Plugin
 
-## Step 1: Choose Your Agent
+1. Download `main.js`, `manifest.json`, `styles.css` from Releases
+2. Create folder: `YourVault/.obsidian/plugins/obsidian-openclaw/`
+3. Place the files in that folder
+4. In Obsidian, go to **Settings > Community Plugins** and enable **OpenClaw**
 
-Agent Client supports multiple AI agents. Choose one to start:
+## 2. Configure
 
-| Agent | Provider | Integration |
-|-------|----------|-------------|
-| **[Claude Code](/agent-setup/claude-code)** | Anthropic | via [ACP adapter](https://github.com/agentclientprotocol/claude-agent-acp) |
-| **[Codex](/agent-setup/codex)** | OpenAI | via [Zed's adapter](https://github.com/zed-industries/codex-acp) |
-| **[Gemini CLI](/agent-setup/gemini-cli)** | Google | with `--experimental-acp` option |
-| **[Custom](/agent-setup/custom-agents)** | Various | [Any ACP-compatible agent](https://agentclientprotocol.com/overview/agents) (e.g., OpenCode, Qwen Code, Kiro) |
+1. Open **Settings > OpenClaw**
+2. Set **Gateway URL** to your OpenClaw Gateway WSS endpoint
+3. Set **Auth Token** — your OpenClaw access token
 
-## Step 2: Install and Configure the Agent
+## 3. Start Chatting
 
-Follow the setup guide for your chosen agent:
+- Click the **robot icon** in the left ribbon, or
+- Open command palette (`Cmd/Ctrl + P`) and run **"OpenClaw: Open chat view"**
 
-- [Claude Code Setup](/agent-setup/claude-code)
-- [Codex Setup](/agent-setup/codex)
-- [Gemini CLI Setup](/agent-setup/gemini-cli)
-- [Custom Agents](/agent-setup/custom-agents)
+The chat panel opens in the right sidebar. Type a message and press Enter.
 
-Each guide covers installation, path configuration, and authentication.
+## Tips
 
-## Step 3: Start Chatting
-
-1. Click the **robot icon** in the left ribbon, or
-2. Open the command palette (`Cmd/Ctrl + P`) and search for **"Open chat view"**
-
-The chat panel opens in the right sidebar. Type a message and press Enter!
-
-## What's Next?
-
-- Learn about [Note Mentions](/usage/mentions) to reference your notes in conversations
-- Explore [Slash Commands](/usage/slash-commands) for quick actions
-- Set up additional agents in [Agent Setup](/agent-setup/)
+- Use `@[[note name]]` to include vault notes as context
+- Click the clock icon for session history
+- Click the export button to save conversations as Markdown

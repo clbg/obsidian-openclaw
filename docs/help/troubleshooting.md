@@ -1,221 +1,50 @@
 # Troubleshooting
 
-This guide covers common issues and solutions for Agent Client.
-
 ## Connection Issues
 
-### "Connecting to [Agent]..." doesn't complete
+### "Connecting..." doesn't complete
 
-The plugin is trying to start the agent process but isn't receiving a response.
+The plugin cannot reach the gateway.
 
-**Common causes:**
-- Incorrect agent path
-- Missing Node.js
-- Agent not installed
+**Check:**
+1. Gateway URL is correct in **Settings > OpenClaw**
+2. Auth token is set
+3. Gateway is running and accessible (try opening the URL in a browser — you should get a WebSocket upgrade error, not a timeout)
+4. If behind Cloudflare Tunnel, check the tunnel is active
 
-**Solutions:**
+### Connection drops frequently
 
-1. **Verify the agent path** in **Settings → Agent Client → [Agent Name] → Path**
-   - On macOS/Linux, find the path with: `which claude-agent-acp`
-   - On Windows, find the path with: `where claude-agent-acp`
+**Possible causes:**
+- Unstable network (especially on mobile)
+- Gateway or ws-proxy restarting
+- Cloudflare Tunnel timeout
 
-2. **Verify Node.js path** in **Settings → Agent Client → Node.js path**
-   - Many agents require Node.js
-   - Find it with: `which node` (macOS/Linux) or `where node` (Windows)
+The plugin auto-reconnects up to 10 times with exponential backoff.
 
-3. **Reload the plugin** after changing path settings (disable then re-enable in Settings → Community plugins)
+## Authentication
 
-### "Command Not Found" error
+### "Authentication failed"
 
-The agent executable cannot be found at the specified path.
+Your auth token is invalid or expired.
 
-**Solutions:**
+**Solution:** Update the token in **Settings > OpenClaw > Auth Token**.
 
-1. Verify the agent is installed by running it directly in Terminal
-2. Try the **Auto-detect** button in the agent's path setting, or use the full absolute path
-3. On Windows, include the `.cmd` extension if needed
+## Message Issues
 
-## Authentication Issues
+### "Cannot Send Message"
 
-### "Authentication Required" error
+No active session. Wait for connection to complete or click **New Chat**.
 
-The agent requires authentication before processing requests.
+### Response seems stuck
 
-**For Claude Code:**
-- **API key**: Set in **Settings → Agent Client → Claude Code (ACP) → API key**
-- **Account login**: Run `claude` in Terminal first and complete the login flow
-
-**For Codex:**
-- Set your OpenAI API key in **Settings → Agent Client → Codex → API key**
-
-**For Gemini CLI:**
-- Set your Google API key in **Settings → Agent Client → Gemini CLI → API key**
-- Or run `gemini` in Terminal first to authenticate with your Google account
-
-### "No Authentication Methods" error
-
-The agent didn't provide authentication options.
-
-**Solution:** Check your agent configuration. The agent may not be properly initialized—try reloading the plugin.
-
-## Rate Limiting
-
-### "Rate Limit Exceeded" error
-
-You've sent too many requests.
-
-**Solutions:**
-
-1. Wait before sending another message
-2. Check your usage limits at the provider's console:
-   - Anthropic: [console.anthropic.com](https://console.anthropic.com/)
-   - OpenAI: [platform.openai.com](https://platform.openai.com/)
-   - Google: [console.cloud.google.com](https://console.cloud.google.com/)
-
-## Session Issues
-
-### "Session Creation Failed" error
-
-The agent connected but couldn't create a session.
-
-**Solutions:**
-
-1. Click **New Chat** (+ button in header) to create a fresh session
-2. Check if your vault path contains special characters that might cause issues
-3. Reload the plugin
-
-### "Agent Not Found" error
-
-The selected agent ID doesn't exist in settings.
-
-**Solution:** Go to **Settings → Agent Client** and select a valid agent from the **Active agent** dropdown.
-
-## Message Sending Issues
-
-### "Cannot Send Message" error
-
-No active session available.
-
-**Solutions:**
-
-1. Wait for the connection to complete (status shows agent name, not "Connecting...")
-2. Click **New Chat** to create a fresh session
-
-### "Send Message Failed" error
-
-The message was sent but the agent returned an error.
-
-**Solutions:**
-
-1. Check the error message for details
-2. Verify your API key or login status
-3. Try a simpler message to test the connection
-
-## Export Issues
-
-### "Failed to export chat" notification
-
-The conversation couldn't be saved.
-
-**Solutions:**
-
-1. Check that the export folder exists (**Settings → Agent Client → Export → Export folder**)
-2. Verify the folder name is valid (no special characters that aren't allowed in folder names)
-3. Check the filename template for invalid characters (**Settings → Agent Client → Export → Filename**)
-
-## Multi-Device Vault Sync
-
-### Agent paths break when syncing across machines
-
-If you sync your vault (e.g., via Nextcloud, Syncthing, or iCloud) across machines with different environments (macOS, Linux, WSL2), absolute paths stored in `data.json` will not work on every machine.
-
-**Solution:** Leave the agent path and Node.js path fields **empty**. The plugin uses bare command names by default (e.g., `claude-agent-acp`) and resolves them through each machine's login shell PATH.
-
-## Windows-Specific Issues
-
-### WSL mode not working
-
-**Prerequisites:**
-- WSL must be installed: Run `wsl --status` in Command Prompt
-- A Linux distribution must be installed: Run `wsl --list`
-
-**Settings:**
-- Enable **Settings → Agent Client → Windows Subsystem for Linux → Enable WSL mode**
-- Optionally specify your distribution in **WSL distribution**
-
-### Agent works in Terminal but not in Obsidian
-
-The PATH environment may differ between Terminal and Obsidian.
-
-**Solutions:**
-
-1. Try the **Auto-detect** button, or use full absolute paths for both agent and Node.js
-2. Enable WSL mode for better compatibility
-3. Add the agent's directory to your system PATH (not just user PATH)
-
-## macOS-Specific Issues
-
-### Agent installed via Homebrew not found
-
-Homebrew binaries may not be in Obsidian's PATH.
-
-**Solution:** Try the **Auto-detect** button, or use the full path (find it with `which <agent-name>` in Terminal).
-
-## Linux-Specific Issues
-
-### Agent not found when using Flatpak version of Obsidian
-
-The Flatpak version of Obsidian runs in a sandbox that cannot access paths like `/usr/local/bin`.
-
-**Solution:** Use the AppImage or .deb version of Obsidian instead of Flatpak.
-
-### Agent works in Terminal but not in Obsidian
-
-Desktop applications on Linux may not inherit PATH settings from `.bashrc`.
-
-**Solutions:**
-
-1. Try the **Auto-detect** button, or use the full absolute path (e.g., `/usr/local/bin/gemini`)
-2. Ensure the agent is installed in a standard location (`/usr/bin` or `/usr/local/bin`)
+Click the **Stop** button, then try sending again. If the issue persists, click **New Chat** to start a fresh session.
 
 ## Debug Mode
 
-If you need more detailed information about an issue, enable Debug mode:
+For detailed logs:
 
-1. Go to **Settings → Agent Client → Developer → Debug mode**
-2. Enable the toggle
-3. Open DevTools:
-   - macOS: `Cmd + Option + I`
-   - Windows/Linux: `Ctrl + Shift + I`
-4. Go to the **Console** tab
-5. Filter by these prefixes:
-   - `[AcpClient]` - Agent process and connection
-   - `[AcpHandler]` - Agent event handling
-   - `[PermissionManager]` - Permission requests
-   - `[VaultService]` - Vault access
-   - `[useAgentSession]` - Session management
-
-## Common Error Messages
-
-| Error | Meaning | Quick Fix |
-|-------|---------|-----------|
-| Command Not Found | Agent executable not at specified path | Check Path setting |
-| Authentication Required | API key missing or login needed | Add API key or run agent in Terminal first |
-| No Authentication Methods | Agent configuration issue | Reload the plugin |
-| Rate Limit Exceeded | Too many API requests | Wait and retry |
-| Session Creation Failed | Agent couldn't start session | Click New Chat |
-| Agent Not Found | Invalid agent ID in settings | Select valid agent |
-| Cannot Send Message | No active session | Wait for connection or click New Chat |
-| Send Message Failed | Agent returned an error | Check error details |
-
-## Getting Help
-
-If you're still experiencing issues:
-
-1. Enable **Debug mode** and check console logs
-2. Search [GitHub Issues](https://github.com/RAIT-09/obsidian-agent-client/issues)
-3. Open a new issue with:
-   - Your OS and Obsidian version
-   - The agent you're using
-   - Steps to reproduce
-   - Error messages from Debug mode
+1. **Settings > OpenClaw > Developer > Debug mode** — enable
+2. Open DevTools: `Cmd+Option+I` (macOS) or `Ctrl+Shift+I` (Windows/Linux)
+3. Console tab, filter by:
+   - `[AcpClient]` — WebSocket connection
+   - `[useAgentSession]` — session lifecycle

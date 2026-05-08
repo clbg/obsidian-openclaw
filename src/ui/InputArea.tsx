@@ -337,14 +337,14 @@ export function InputArea({
 			const remaining = MAX_ATTACHMENT_COUNT - attachedFiles.length;
 			if (remaining <= 0) {
 				new Notice(
-					`[Agent Client] Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed`,
+					`[OpenClaw] Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed`,
 				);
 				return;
 			}
 			const toAdd = newFiles.slice(0, remaining);
 			if (toAdd.length < newFiles.length) {
 				new Notice(
-					`[Agent Client] Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed`,
+					`[OpenClaw] Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed`,
 				);
 			}
 			onAttachedFilesChange([...attachedFiles, ...toAdd]);
@@ -389,7 +389,7 @@ export function InputArea({
 			for (const file of files) {
 				if (file.size > MAX_IMAGE_SIZE_BYTES) {
 					new Notice(
-						`[Agent Client] Image too large (max ${MAX_IMAGE_SIZE_MB}MB)`,
+						`[OpenClaw] Image too large (max ${MAX_IMAGE_SIZE_MB}MB)`,
 					);
 					continue;
 				}
@@ -403,7 +403,7 @@ export function InputArea({
 					});
 				} catch (error) {
 					console.error("Failed to convert image:", error);
-					new Notice("[Agent Client] Failed to attach image");
+					new Notice("[OpenClaw] Failed to attach image");
 				}
 			}
 			return result;
@@ -417,16 +417,23 @@ export function InputArea({
 	 */
 	const convertFilesToAttachments = useCallback(
 		(files: File[]): AttachedFile[] => {
-			// Get file path via Electron's webUtils API (File.path was removed in Electron 32)
-			// eslint-disable-next-line @typescript-eslint/no-require-imports
-			const { webUtils } = require("electron") as {
-				webUtils: { getPathForFile: (file: File) => string };
-			};
+			// On mobile, Electron webUtils is not available.
+			// Use the file name as a fallback identifier.
+			let getPathForFile: (file: File) => string;
+			try {
+				// eslint-disable-next-line @typescript-eslint/no-require-imports
+				const { webUtils } = require("electron") as {
+					webUtils: { getPathForFile: (file: File) => string };
+				};
+				getPathForFile = webUtils.getPathForFile;
+			} catch {
+				getPathForFile = (file: File) => file.name;
+			}
 			const result: AttachedFile[] = [];
 			for (const file of files) {
-				const filePath = webUtils.getPathForFile(file);
+				const filePath = getPathForFile(file);
 				if (!filePath) {
-					new Notice("[Agent Client] Could not determine file path");
+					new Notice("[OpenClaw] Could not determine file path");
 					continue;
 				}
 				result.push({
@@ -491,7 +498,7 @@ export function InputArea({
 						newAttachments.push(...converted);
 					} else {
 						new Notice(
-							"[Agent Client] This agent does not support image paste. Try drag & drop instead.",
+							"[OpenClaw] This agent does not support image paste. Try drag & drop instead.",
 						);
 					}
 				}
@@ -850,7 +857,7 @@ export function InputArea({
 			const hasCmdCtrl = e.metaKey || e.ctrlKey;
 			if (
 				e.key === "Enter" &&
-				(!e.nativeEvent.isComposing || hasCmdCtrl)
+				!e.nativeEvent.isComposing
 			) {
 				const shouldSend =
 					settings.sendMessageShortcut === "enter"

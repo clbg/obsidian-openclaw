@@ -2315,3 +2315,215 @@ If your plugin does not need CSS, delete this file.
 	color: var(--text-normal);
 	font-size: 12px;
 }
+
+/* Vault Write Block */
+.agent-client-vault-write-block {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+  background: var(--background-secondary);
+}
+
+.agent-client-vault-write-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.agent-client-vault-write-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--interactive-accent);
+}
+
+.agent-client-vault-write-path {
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+}
+
+.agent-client-vault-write-preview {
+  background: var(--background-primary);
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 8px;
+  max-height: 80px;
+  overflow: hidden;
+}
+
+.agent-client-vault-write-preview code {
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+}
+
+.agent-client-vault-write-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-client-vault-write-apply-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.agent-client-vault-write-apply-btn:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.agent-client-vault-write-btn-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.agent-client-vault-write-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85em;
+}
+
+.agent-client-vault-write-success {
+  color: var(--color-green);
+}
+
+.agent-client-vault-write-error {
+  color: var(--color-red);
+}
+
+/* ===== Setup Wizard ===== */
+.openclaw-setup-wizard .modal-content {
+	max-width: 420px;
+	margin: 0 auto;
+}
+
+.openclaw-wizard-step-indicator {
+	display: flex;
+	justify-content: center;
+	gap: 16px;
+	margin-bottom: 24px;
+	padding-top: 8px;
+}
+
+.openclaw-wizard-step-dot {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 600;
+	background-color: var(--background-modifier-border);
+	color: var(--text-muted);
+	transition: all 0.2s ease;
+}
+
+.openclaw-wizard-step-dot-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.openclaw-wizard-step-dot-completed {
+	background-color: var(--color-green);
+	color: white;
+}
+
+.openclaw-wizard-content {
+	text-align: center;
+	margin-bottom: 24px;
+}
+
+.openclaw-wizard-content h2 {
+	margin: 0 0 8px 0;
+	font-size: 20px;
+}
+
+.openclaw-wizard-description {
+	color: var(--text-muted);
+	font-size: 14px;
+	margin: 0 0 16px 0;
+}
+
+.openclaw-wizard-input {
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background-color: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+.openclaw-wizard-input:focus {
+	border-color: var(--interactive-accent);
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(var(--interactive-accent-rgb), 0.2);
+}
+
+.openclaw-wizard-test-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 16px;
+	justify-content: center;
+}
+
+.openclaw-wizard-test-button {
+	padding: 8px 16px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background-color: var(--background-secondary);
+	color: var(--text-normal);
+	cursor: pointer;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.openclaw-wizard-test-button:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.openclaw-wizard-test-button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.openclaw-wizard-test-status {
+	font-size: 13px;
+	min-height: 20px;
+}
+
+.openclaw-wizard-test-status-success {
+	color: var(--color-green);
+	font-weight: 500;
+}
+
+.openclaw-wizard-test-status-error {
+	color: var(--color-red);
+}
+
+.openclaw-wizard-test-status-pending {
+	color: var(--text-muted);
+	font-style: italic;
+}
+
+.openclaw-wizard-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding-top: 8px;
+}

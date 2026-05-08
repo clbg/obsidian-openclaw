@@ -3,7 +3,6 @@ const { useState, useRef, useEffect, useMemo, useCallback } = React;
 import {
 	Notice,
 	FileSystemAdapter,
-	Platform,
 	Menu,
 	setIcon,
 	type MenuItem,
@@ -131,11 +130,8 @@ export function ChatPanel({
 	containerEl: containerElProp,
 }: ChatPanelProps) {
 	// ============================================================
-	// Platform Check
+	// Platform Check (removed — mobile is supported)
 	// ============================================================
-	if (!Platform.isDesktopApp) {
-		throw new Error("Agent Client is only available on desktop");
-	}
 
 	// ============================================================
 	// Context
@@ -155,8 +151,8 @@ export function ChatPanel({
 		if (adapter instanceof FileSystemAdapter) {
 			return adapter.getBasePath();
 		}
-		// Fallback for non-FileSystemAdapter (e.g., mobile)
-		return process.cwd();
+		// Fallback for mobile: use vault name as relative identifier
+		return plugin.app.vault.getName();
 	}, [plugin, workingDirectory]);
 
 	// Agent working directory — defaults to vault path.
@@ -703,7 +699,7 @@ export function ChatPanel({
 
 			// System notification on response completion
 			if (settings.enableSystemNotifications && !document.hasFocus()) {
-				new Notification("Agent Client", {
+				new Notification("OpenClaw", {
 					body: `${activeAgentLabel} has completed the response.`,
 				});
 			}
@@ -734,7 +730,7 @@ export function ChatPanel({
 			settings.enableSystemNotifications &&
 			!document.hasFocus()
 		) {
-			new Notification("Agent Client", {
+			new Notification("OpenClaw", {
 				body: `${activeAgentLabel} is requesting permission.`,
 			});
 		}
@@ -827,7 +823,7 @@ export function ChatPanel({
 							await approveActivePermissionRef.current();
 						if (!success) {
 							new Notice(
-								"[Agent Client] No active permission request",
+								"[OpenClaw] No active permission request",
 							);
 						}
 					})();
@@ -844,7 +840,7 @@ export function ChatPanel({
 							await rejectActivePermissionRef.current();
 						if (!success) {
 							new Notice(
-								"[Agent Client] No active permission request",
+								"[OpenClaw] No active permission request",
 							);
 						}
 					})();
